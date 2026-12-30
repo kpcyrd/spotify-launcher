@@ -3,6 +3,7 @@ use crate::errors::*;
 use crate::paths;
 use libflate::gzip::Decoder;
 use lzma::LzmaReader;
+use rustix::fs::{RenameFlags, CWD};
 use std::io::Read;
 use std::path::Path;
 use tokio::fs;
@@ -13,7 +14,7 @@ async fn atomic_swap(src: &Path, target: &Path) -> Result<()> {
         src, target
     );
     fs::create_dir(target).await.ok();
-    libxch::xch(src, target)?;
+    rustix::fs::renameat_with(CWD, src, CWD, target, RenameFlags::EXCHANGE)?;
     Ok(())
 }
 
